@@ -30,7 +30,7 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="—"
+            android:text="@string/placeholder"
             android:textColor="#FFFFFF"
             android:textSize="18sp" />
 
@@ -39,7 +39,17 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="—"
+            android:text="@string/placeholder"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <Chronometer
+            android:id="@+id/widget_countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:visibility="gone"
             android:textColor="#FFFFFF"
             android:textSize="26sp"
             android:textStyle="bold" />
@@ -52,7 +62,7 @@
         android:layout_alignParentEnd="true"
         android:layout_alignParentTop="true"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Оновити"
+        android:contentDescription="@string/refresh"
         android:padding="8dp"
         android:scaleType="centerInside"
         android:src="@android:drawable/ic_menu_rotate" />

@@ -8,106 +8,108 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import java.time.ZonedDateTime
+import java.util.concurrent.Executors
 
 class SchoolWidget : AppWidgetProvider() {
-
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { update(context, manager, it) }
-        scheduleUpdates(context)
-    }
-
-    override fun onEnabled(context: Context) {
-        scheduleUpdates(context)
-    }
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+        refresh(context)
 
     override fun onDisabled(context: Context) {
-        cancelUpdates(context)
+        context.getSystemService(AlarmManager::class.java).cancel(refreshIntent(context))
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == ACTION_REFRESH) {
-            updateAll(context)
+        when (intent.action) {
+            ACTION_REFRESH,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> refresh(context)
+            else -> super.onReceive(context, intent)
+        }
+    }
+
+    private fun refresh(context: Context) {
+        val pending = goAsync()
+        executor.execute {
+            try {
+                updateAll(context)
+            } finally {
+                pending?.finish()
+            }
         }
     }
 
     companion object {
-        const val ACTION_REFRESH = "com.schooltimer.app.REFRESH"
+        private const val ACTION_REFRESH = "com.schooltimer.app.REFRESH"
+        private val executor = Executors.newSingleThreadExecutor()
+        private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
+        private fun refreshIntent(context: Context) =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, SchoolWidget::class.java).setAction(ACTION_REFRESH),
+                FLAGS,
+            )
+
+        @Synchronized
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, SchoolWidget::class.java))
-            ids.forEach { update(context, manager, it) }
-        }
+            val alarm = context.getSystemService(AlarmManager::class.java)
+            val refresh = refreshIntent(context)
+            alarm.cancel(refresh)
+            if (ids.isEmpty()) return
 
-        private fun update(context: Context, manager: AppWidgetManager, id: Int) {
             val schedule = ScheduleStore(context).load()
-            val views = RemoteViews(context.packageName, R.layout.widget)
             val now = ZonedDateTime.now()
             val state = schedule?.let { calculate(it, now.toLocalTime(), now.toLocalDate()) }
-
-            views.setTextViewText(R.id.widget_title, context.getString(R.string.app_name))
-
-            if (state == null) {
-                views.setTextViewText(R.id.widget_subject, "Імпортуй розклад")
-                views.setTextViewText(R.id.widget_time, "—")
-            } else {
-                views.setTextViewText(R.id.widget_subject, when (state.state) {
-                    SchoolState.LESSON -> state.currentSubject ?: "Урок"
-                    SchoolState.BREAK -> "Перерва"
-                    SchoolState.BEFORE -> "До першого уроку"
-                    SchoolState.AFTER -> "На сьогодні все 🎉"
-                    SchoolState.EMPTY -> "Сьогодні без уроків"
-                })
-
-                views.setTextViewText(R.id.widget_time, when (state.state) {
-                    SchoolState.LESSON, SchoolState.BREAK, SchoolState.BEFORE -> formatDuration(state.remaining)
-                    else -> "✓"
-                })
+            val views = RemoteViews(context.packageName, R.layout.widget)
+            val subject =
+                when (state?.state) {
+                    null -> context.getString(R.string.widget_import)
+                    SchoolState.LESSON ->
+                        state.currentSubject ?: context.getString(R.string.widget_lesson)
+                    SchoolState.BREAK -> context.getString(R.string.widget_break)
+                    SchoolState.BEFORE -> context.getString(R.string.widget_before)
+                    SchoolState.AFTER -> context.getString(R.string.widget_after)
+                    SchoolState.EMPTY -> context.getString(R.string.widget_empty)
+                }
+            views.setTextViewText(R.id.widget_subject, subject)
+            val running = state != null && state.remaining > 0
+            views.setViewVisibility(R.id.widget_time, if (running) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_countdown, if (running) View.VISIBLE else View.GONE)
+            views.setTextViewText(R.id.widget_time, if (state == null) "—" else "✓")
+            if (state != null) {
+                val transition =
+                    if (running) now.withNano(0).plusSeconds(state.remaining)
+                    else now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+                val target = transition.toInstant().toEpochMilli()
+                // The launcher ticks the countdown. Only wake the provider at phase changes.
+                views.setChronometerCountDown(R.id.widget_countdown, true)
+                views.setChronometer(
+                    R.id.widget_countdown,
+                    SystemClock.elapsedRealtime() + target - System.currentTimeMillis(),
+                    null,
+                    running,
+                )
+                alarm.set(AlarmManager.RTC, target, refresh)
             }
-
-            // Open app on click
-            val openApp = PendingIntent.getActivity(
-                context, 0,
-                Intent(context, MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(R.id.widget_root, openApp)
-
-            // Refresh on click
-            val refresh = PendingIntent.getBroadcast(
-                context, 0,
-                Intent(context, SchoolWidget::class.java).apply { action = ACTION_REFRESH },
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            views.setOnClickPendingIntent(
+                R.id.widget_root,
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    Intent(context, MainActivity::class.java),
+                    FLAGS,
+                ),
             )
             views.setOnClickPendingIntent(R.id.widget_refresh, refresh)
-
-            manager.updateAppWidget(id, views)
-        }
-
-        fun scheduleUpdates(context: Context) {
-            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            am.setInexactRepeating(
-                AlarmManager.ELAPSED_REALTIME,
-                SystemClock.elapsedRealtime() + 60000L,
-                60000L,
-                refreshPendingIntent(context)
-            )
-        }
-
-        fun cancelUpdates(context: Context) {
-            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            am.cancel(refreshPendingIntent(context))
-        }
-
-        private fun refreshPendingIntent(context: Context): PendingIntent {
-            val intent = Intent(context, SchoolWidget::class.java).apply { action = ACTION_REFRESH }
-            return PendingIntent.getBroadcast(
-                context, 0, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+            manager.updateAppWidget(ids, views)
         }
     }
 }

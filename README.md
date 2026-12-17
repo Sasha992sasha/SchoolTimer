@@ -1,34 +1,41 @@
-# School Timer 2.0
+# SchoolTimer
 
-Native Android school timetable app built with Kotlin, Jetpack Compose and Material 3.
+An offline school timetable and countdown widget for Android 8.0 and newer.
+Built with Kotlin, Jetpack Compose and Material 3.
 
-## Features
+Create a schedule or import JSON. The Home tab and widget follow the main schedule.
+The Temporary tab has a separate editor, timer and JSON import/export. Changing it
+leaves the main schedule intact.
 
-- Live lesson / break / before school / after school state
-- Countdown updated every second
-- Current and next lesson
-- Completed / total lessons
-- Weekly timetable
-- Full timetable editor
-- Add/remove lessons and validate time ranges
-- JSON import from clipboard/text or `.json` file
-- JSON export through Android document picker
-- Persistent local schedule
-- Dark mode and Material You dynamic colors on Android 12+
-- Seven selectable accent colors
-- Ukrainian UI
-- Home-screen widget
-- Offline operation
-- Unit tests for the time engine
+## Schedule format
 
-## Build system
+Each weekday uses the same time slots. Leave a subject blank or use `null` for a
+free period. Use lowercase English weekday keys and local 24-hour times.
 
-The project uses Android Gradle Plugin 9.4.0 and Kotlin 2.3.21. AGP 9.4 requires Gradle 9.6 and JDK 17+.
+```json
+{
+  "version": 2,
+  "schoolName": "Class A",
+  "lessonTimes": [
+    { "number": 1, "start": "08:30", "end": "09:15" },
+    { "number": 2, "start": "09:25", "end": "10:10" }
+  ],
+  "schedule": {
+    "monday": ["Math", "Physics"],
+    "tuesday": [null, "Art"]
+  }
+}
+```
 
-If Android Studio is currently using an older project Gradle setup, open **Settings > Build, Execution, Deployment > Build Tools > Gradle** and use a compatible Gradle JDK, or let the Gradle wrapper download the required distribution.
+## Build
 
-The previous AGP 8.13 setup must not be run with Gradle 9.6: AGP 8.x is incompatible with that Gradle version.
+Use Android SDK 36 and JDK 17 or newer. Set `ANDROID_HOME` or configure the SDK
+in Android Studio. The Gradle wrapper is included.
 
-## Package
+```sh
+./gradlew test lintDebug assembleDebug assembleRelease
+```
 
-`com.schooltimer.app`
+Release builds use R8 and resource shrinking. Both variants retain the original
+debug signing configuration for local testing. Use a protected release key for
+distribution and keep the same key for subsequent updates.

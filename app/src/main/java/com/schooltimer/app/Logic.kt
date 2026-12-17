@@ -1,45 +1,44 @@
 package com.schooltimer.app
 
-import kotlinx.serialization.Serializable
 import java.time.*
-import kotlin.math.max
+import java.time.format.DateTimeParseException
+import kotlinx.serialization.Required
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
-@Serializable
-data class LessonTime(val number: Int, val start: String, val end: String)
+@Serializable data class LessonTime(val number: Int, val start: String, val end: String)
 
 @Serializable
 data class Schedule(
     val version: Int = 1,
     val schoolName: String = "",
     val lessonTimes: List<LessonTime> = defaultTimes(),
-    val schedule: Map<String, List<String?>> = defaultSchedule(),
+    @Required val schedule: Map<String, List<String?>> = dayKeys.associateWith { emptyList() },
 )
 
-fun defaultTimes() = listOf(
-    LessonTime(1,"08:30","09:15"), LessonTime(2,"09:25","10:10"),
-    LessonTime(3,"10:20","11:05"), LessonTime(4,"11:25","12:10"),
-    LessonTime(5,"12:20","13:05"), LessonTime(6,"13:15","14:00"),
-    LessonTime(7,"14:10","14:55"), LessonTime(8,"15:05","15:50")
-)
+fun defaultTimes() =
+    listOf(
+        LessonTime(1, "08:30", "09:15"),
+        LessonTime(2, "09:25", "10:10"),
+        LessonTime(3, "10:20", "11:05"),
+        LessonTime(4, "11:25", "12:10"),
+        LessonTime(5, "12:20", "13:05"),
+        LessonTime(6, "13:15", "14:00"),
+        LessonTime(7, "14:10", "14:55"),
+        LessonTime(8, "15:05", "15:50"),
+    )
 
-fun defaultSchedule() = mapOf(
-    "monday" to listOf("Математика","Українська мова","Фізика","Історія України","Інформатика","Англійська мова"),
-    "tuesday" to listOf("Біологія","Математика","Географія","Фізика","Українська література"),
-    "wednesday" to listOf("Математика","Українська мова","Фізика","Історія України","Інформатика"),
-    "thursday" to listOf("Англійська мова","Математика","Біологія","Географія","Фізика"),
-    "friday" to listOf("Українська мова","Математика","Історія України","Інформатика","Фізична культура"),
-    "saturday" to emptyList(), "sunday" to emptyList()
-)
+val dayKeys = listOf("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+val accentColors =
+    listOf(0xFF9CC2FF, 0xFFD0BCFF, 0xFF8BD8B2, 0xFFFFB77D, 0xFFFF9AA9, 0xFF7DE3F0, 0xFF5FE0D1)
 
-val dayKeys = listOf("monday","tuesday","wednesday","thursday","friday","saturday","sunday")
-val dayUk = listOf("Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя")
-
-val accentColors = listOf(
-    0xFF9CC2FF, 0xFFD0BCFF, 0xFF8BD8B2,
-    0xFFFFB77D, 0xFFFF9AA9, 0xFF7DE3F0, 0xFF5FE0D1
-)
-
-enum class SchoolState { BEFORE, LESSON, BREAK, AFTER, EMPTY }
+enum class SchoolState {
+    BEFORE,
+    LESSON,
+    BREAK,
+    AFTER,
+    EMPTY,
+}
 
 data class TimeState(
     val state: SchoolState,
@@ -50,101 +49,129 @@ data class TimeState(
     val remaining: Long = 0,
     val progress: Float = 0f,
     val completed: Int = 0,
-    val total: Int = 0
+    val total: Int = 0,
 )
 
-fun parseTime(s: String): LocalTime = runCatching { LocalTime.parse(s) }.getOrDefault(LocalTime.MIN)
-fun secondsBetween(a: LocalTime, b: LocalTime): Long = Duration.between(a, b).seconds
+val scheduleJson = Json {
+    encodeDefaults = true
+    prettyPrint = true
+    ignoreUnknownKeys = true
+}
 
-fun validateSchedule(schedule: Schedule): String? {
-    if (schedule.lessonTimes.isEmpty()) return "Розклад має містити хоча б один урок"
+class ScheduleError(val label: Int, vararg val args: Int) : IllegalArgumentException()
 
-    var previousEnd: LocalTime? = null
-    schedule.lessonTimes.forEachIndexed { index, lesson ->
-        val start = runCatching { LocalTime.parse(lesson.start) }.getOrNull()
-            ?: return "Урок ${index + 1}: неправильний час початку"
-        val end = runCatching { LocalTime.parse(lesson.end) }.getOrNull()
-            ?: return "Урок ${index + 1}: неправильний час кінця"
-        if (!end.isAfter(start)) return "Урок ${index + 1}: кінець має бути після початку"
-        if (previousEnd != null && !start.isAfter(previousEnd)) {
-            return "Уроки ${index} і ${index + 1} перетинаються"
+fun parseScheduleJson(text: String): Schedule {
+    val schedule =
+        try {
+            scheduleJson.decodeFromString<Schedule>(text.removePrefix("\uFEFF"))
+        } catch (_: IllegalArgumentException) {
+            throw ScheduleError(R.string.invalid_json)
         }
+    return schedule.checked()
+}
+
+private fun clockTime(text: String, number: Int): LocalTime {
+    val time =
+        try {
+            LocalTime.parse(text)
+        } catch (_: DateTimeParseException) {
+            throw ScheduleError(R.string.invalid_time, number)
+        }
+    if (time.nano != 0) throw ScheduleError(R.string.invalid_time, number)
+    return time
+}
+
+fun Schedule.checked(): Schedule {
+    if (version !in 1..2) throw ScheduleError(R.string.unsupported_version)
+    if (lessonTimes.isEmpty()) throw ScheduleError(R.string.no_slots)
+    if (
+        schedule.isEmpty() ||
+            schedule.keys.any { it !in dayKeys } ||
+            schedule.values.any { day -> day.drop(lessonTimes.size).any { !it.isNullOrBlank() } }
+    )
+        throw ScheduleError(R.string.invalid_days)
+    var previousEnd = LocalTime.MIN
+    lessonTimes.forEachIndexed { index, lesson ->
+        val number = lesson.number
+        val start = clockTime(lesson.start, number)
+        val end = clockTime(lesson.end, number)
+        if (end <= start) throw ScheduleError(R.string.invalid_end, number)
+        if (start < previousEnd)
+            throw ScheduleError(R.string.overlap, lessonTimes[index - 1].number, number)
         previousEnd = end
     }
-    return null
+    return this
+}
+
+fun Schedule.removeSlot(index: Int): Schedule {
+    require(lessonTimes.size > 1 && index in lessonTimes.indices)
+    val sequential = lessonTimes.indices.all { lessonTimes[it].number == it + 1 }
+    return copy(
+        lessonTimes =
+            lessonTimes
+                .filterIndexed { i, _ -> i != index }
+                .mapIndexed { i, t -> if (sequential) t.copy(number = i + 1) else t },
+        schedule = schedule.mapValues { (_, day) -> day.filterIndexed { i, _ -> i != index } },
+    )
+}
+
+fun nextSlot(times: List<LessonTime>): LessonTime {
+    val number = times.last().number + 1
+    val previous = clockTime(times.last().end, number - 1)
+    val start = previous.plusMinutes(10)
+    val end = start.plusMinutes(45)
+    if (start < previous || end < start) throw ScheduleError(R.string.no_room)
+    return LessonTime(number, start.toString(), end.toString())
 }
 
 fun formatDuration(seconds: Long): String {
-    val s = max(0, seconds)
-    val h = s / 3600
-    val m = (s % 3600) / 60
-    val sec = s % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
+    val s = seconds.coerceAtLeast(0)
+    val minutes = (s / 60 % 60).toString().padStart(2, '0')
+    val tail = "$minutes:${(s % 60).toString().padStart(2, '0')}"
+    return if (s >= 3600) "${s / 3600}:$tail" else tail
 }
 
-fun calculate(schedule: Schedule, now: LocalTime, date: LocalDate): TimeState {
-    val dayKey = dayKeys[date.dayOfWeek.value - 1]
-    val subjects = schedule.schedule[dayKey].orEmpty()
-    val entries = schedule.lessonTimes.mapIndexed { i, t -> t to subjects.getOrNull(i) }
-        .filter { !it.second.isNullOrBlank() }
+data class Lesson(val slot: LessonTime, val subject: String) {
+    val start = LocalTime.parse(slot.start).toSecondOfDay()
+    val end = LocalTime.parse(slot.end).toSecondOfDay()
+}
 
-    if (entries.isEmpty()) return TimeState(SchoolState.EMPTY)
-
-    val first = entries.first()
-    val firstStart = parseTime(first.first.start)
-    if (now < firstStart) {
-        return TimeState(
-            state = SchoolState.BEFORE,
-            next = first.first,
-            nextSubject = first.second,
-            remaining = max(0, secondsBetween(now, firstStart)),
-            total = entries.size
-        )
+fun Schedule.lessons(day: Int): List<Lesson> {
+    val subjects = schedule[dayKeys[day]].orEmpty()
+    return lessonTimes.mapIndexedNotNull { index, slot ->
+        subjects.getOrNull(index)?.takeIf { it.isNotBlank() }?.let { Lesson(slot, it) }
     }
+}
 
-    entries.forEachIndexed { i, pair ->
-        val t = pair.first
-        val subject = pair.second
-        val start = parseTime(t.start)
-        val end = parseTime(t.end)
+fun calculate(schedule: Schedule, now: LocalTime, date: LocalDate): TimeState =
+    calculate(schedule.lessons(date.dayOfWeek.value - 1), now)
 
-        if (now >= start && now < end) {
-            val next = entries.getOrNull(i + 1)
-            val totalSec = max(1, secondsBetween(start, end))
-            return TimeState(
-                state = SchoolState.LESSON,
-                current = t,
-                currentSubject = subject,
-                next = next?.first,
-                nextSubject = next?.second,
-                remaining = max(0, secondsBetween(now, end)),
-                progress = (secondsBetween(start, now).toFloat() / totalSec).coerceIn(0f, 1f),
-                completed = i,
-                total = entries.size
-            )
-        }
-
-        val next = entries.getOrNull(i + 1)
-        if (now >= end && next != null) {
-            val nextStart = parseTime(next.first.start)
-            if (now < nextStart) {
-                val totalSec = max(1, secondsBetween(end, nextStart))
-                return TimeState(
-                    state = SchoolState.BREAK,
-                    next = next.first,
-                    nextSubject = next.second,
-                    remaining = max(0, secondsBetween(now, nextStart)),
-                    progress = (secondsBetween(end, now).toFloat() / totalSec).coerceIn(0f, 1f),
-                    completed = i + 1,
-                    total = entries.size
-                )
-            }
-        }
-    }
-
+fun calculate(lessons: List<Lesson>, now: LocalTime): TimeState {
+    if (lessons.isEmpty()) return TimeState(SchoolState.EMPTY)
+    // Use whole clock seconds so a running phase never displays 00:00.
+    val second = now.toSecondOfDay()
+    val index = lessons.indexOfFirst { second < it.end }
+    if (index < 0)
+        return TimeState(SchoolState.AFTER, completed = lessons.size, total = lessons.size)
+    val lesson = lessons[index]
+    val current = lesson.takeIf { second >= it.start }
+    val next = if (current == null) lesson else lessons.getOrNull(index + 1)
+    val start = current?.start ?: lessons.getOrNull(index - 1)?.end
+    val end = current?.end ?: lesson.start
     return TimeState(
-        state = SchoolState.AFTER,
-        completed = entries.size,
-        total = entries.size
+        state =
+            when {
+                current != null -> SchoolState.LESSON
+                index == 0 -> SchoolState.BEFORE
+                else -> SchoolState.BREAK
+            },
+        current = current?.slot,
+        currentSubject = current?.subject,
+        next = next?.slot,
+        nextSubject = next?.subject,
+        remaining = (end - second).toLong(),
+        progress = if (start == null) 0f else (second - start).toFloat() / (end - start),
+        completed = index,
+        total = lessons.size,
     )
 }
