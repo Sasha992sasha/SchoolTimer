@@ -2,11 +2,13 @@ package com.schooltimer.app
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -19,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,31 +66,25 @@ fun SettingsScreen(vm: MainViewModel, schedule: Schedule) {
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        Modifier.widthIn(max = 368.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        accentColors.forEachIndexed { i, c ->
-                            val description = stringResource(R.string.accent_description, i + 1)
-                            Box(
-                                Modifier.weight(1f)
-                                    .aspectRatio(1f)
-                                    .clip(CircleShape)
-                                    .background(Color(c))
-                                    .clickable { vm.updateAccent(i) }
-                                    .semantics { contentDescription = description },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                if (vm.accent == i)
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription =
-                                            stringResource(R.string.selected_accent),
-                                        tint = Color.Black,
-                                    )
-                            }
+                    val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    if (supported) {
+                        Row(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .toggleable(
+                                        value = vm.useDeviceColors,
+                                        role = Role.Checkbox,
+                                        onValueChange = vm::updateDeviceColors,
+                                    ),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(stringResource(R.string.use_device_colors), Modifier.weight(1f))
+                            Checkbox(checked = vm.useDeviceColors, onCheckedChange = null)
                         }
+                    }
+                    if (!supported || !vm.useDeviceColors) {
+                        AccentPalette(vm.accent, vm::updateAccent)
                     }
                 }
             }
@@ -119,6 +116,36 @@ fun SettingsScreen(vm: MainViewModel, schedule: Schedule) {
         }
         if (message.isNotEmpty()) item { Text(message, color = MaterialTheme.colorScheme.primary) }
         item { SettingsFooter() }
+    }
+}
+
+@Composable
+private fun AccentPalette(selected: Int, onSelected: (Int) -> Unit) {
+    Spacer(Modifier.height(12.dp))
+    Row(
+        Modifier.widthIn(max = 368.dp).fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        accentColors.forEachIndexed { i, c ->
+            val description = stringResource(R.string.accent_description, i + 1)
+            Box(
+                Modifier.weight(1f)
+                    .aspectRatio(1f)
+                    .clip(CircleShape)
+                    .background(Color(c))
+                    .clickable { onSelected(i) }
+                    .semantics { contentDescription = description },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected == i)
+                    Icon(
+                        Icons.Default.Check,
+                        contentDescription =
+                            stringResource(R.string.selected_accent),
+                        tint = Color.Black,
+                    )
+            }
+        }
     }
 }
 

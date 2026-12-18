@@ -50,6 +50,10 @@ class ScheduleStore(context: Context) {
     var accent: Int
         get() = (prefs.all["accent"] as? Int ?: 0).coerceIn(accentColors.indices)
         set(value) = prefs.edit { putInt("accent", value) }
+
+    var useDeviceColors: Boolean
+        get() = prefs.all["use_device_colors"] as? Boolean ?: false
+        set(value) = prefs.edit { putBoolean("use_device_colors", value) }
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -75,6 +79,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var accent by mutableIntStateOf(0)
         private set
 
+    var useDeviceColors by mutableStateOf(false)
+        private set
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             val main = store.load()
@@ -83,11 +90,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 (main == null && store.exists(MAIN)) || (extra == null && store.exists(TEMP))
             val night = store.dark
             val color = store.accent
+            val deviceColors = store.useDeviceColors
             withContext(Dispatchers.Main) {
                 schedule = main
                 temporary = extra
                 dark = night
                 accent = color
+                useDeviceColors = deviceColors
                 if (invalid) error = R.string.read_error
                 ready = true
             }
@@ -117,6 +126,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun updateAccent(value: Int) {
         accent = value
         store.accent = value
+    }
+
+    fun updateDeviceColors(enabled: Boolean) {
+        useDeviceColors = enabled
+        store.useDeviceColors = enabled
     }
 
     fun save(value: Schedule, isTemporary: Boolean) {

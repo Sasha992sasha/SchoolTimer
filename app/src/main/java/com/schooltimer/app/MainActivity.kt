@@ -29,12 +29,20 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun SchoolTimerTheme(dark: Boolean = true, accent: Int = 0, content: @Composable () -> Unit) {
+fun SchoolTimerTheme(
+    dark: Boolean,
+    accent: Int,
+    useDeviceColors: Boolean,
+    content: @Composable () -> Unit,
+) {
     val accentColor = Color(accentColors[accent.coerceIn(0, accentColors.lastIndex)])
-    val base =
+    val colors =
         when {
-            Build.VERSION.SDK_INT >= 31 && dark -> dynamicDarkColorScheme(LocalContext.current)
-            Build.VERSION.SDK_INT >= 31 && !dark -> dynamicLightColorScheme(LocalContext.current)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                val context = LocalContext.current
+                val device = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                if (useDeviceColors) device else device.copy(primary = accentColor)
+            }
             dark -> darkColorScheme(primary = accentColor)
             else -> lightColorScheme(primary = accentColor)
         }
@@ -48,7 +56,7 @@ fun SchoolTimerTheme(dark: Boolean = true, accent: Int = 0, content: @Composable
             }
         }
     }
-    MaterialTheme(colorScheme = base.copy(primary = accentColor), content = content)
+    MaterialTheme(colorScheme = colors, content = content)
 }
 
 @Composable
@@ -64,7 +72,7 @@ fun MainApp(vm: MainViewModel) {
             vm.dismissError()
         }
     }
-    SchoolTimerTheme(vm.dark, vm.accent) {
+    SchoolTimerTheme(vm.dark, vm.accent, vm.useDeviceColors) {
         vm.editorDraft?.let { ScheduleEditor(it, vm, isTemporary = tab == 2) }
         vm.jsonDraft?.let { ScheduleJsonDialog(it, vm, isTemporary = tab == 2) }
         Scaffold(

@@ -32,6 +32,7 @@
     <string name="appearance">Appearance</string>
     <string name="dark">Dark theme</string>
     <string name="accent">Accent color</string>
+    <string name="use_device_colors">Use device colors</string>
     <string name="selected_accent">Selected</string>
     <string name="edit">Edit schedule</string>
     <string name="editor">Schedule editor</string>
