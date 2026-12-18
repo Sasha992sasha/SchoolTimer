@@ -69,3 +69,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. On Wind
 ```
 
 The release variant uses R8 and resource shrinking. Local builds use the debug key by default. They cannot update an installation signed with the GitHub release key.
+
+## License
+
+SchoolTimer is licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`).
