@@ -1,5 +1,8 @@
 package com.schooltimer.app
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,12 +17,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+
+private const val REPOSITORY_URL = "https://github.com/Sasha992sasha/SchoolTimer"
 
 @Composable
 fun SettingsScreen(vm: MainViewModel, schedule: Schedule) {
@@ -111,11 +118,36 @@ fun SettingsScreen(vm: MainViewModel, schedule: Schedule) {
             }
         }
         if (message.isNotEmpty()) item { Text(message, color = MaterialTheme.colorScheme.primary) }
-        item {
-            Text(
-                stringResource(R.string.credit, BuildConfig.VERSION_NAME),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        item { SettingsFooter() }
+    }
+}
+
+@Composable
+private fun SettingsFooter() {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FilledTonalButton(
+            onClick = {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, REPOSITORY_URL.toUri()))
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(context, R.string.no_browser, Toast.LENGTH_SHORT).show()
+                }
+            },
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(stringResource(R.string.github))
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Default.ArrowOutward, null, Modifier.size(18.dp))
         }
     }
 }

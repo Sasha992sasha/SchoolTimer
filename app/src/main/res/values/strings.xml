@@ -44,7 +44,9 @@
     <string name="add">Add lesson</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-    <string name="credit">SchoolTimer %1$s • by Baturevych</string>
+    <string name="app_version">SchoolTimer %1$s</string>
+    <string name="github" translatable="false">GitHub</string>
+    <string name="no_browser">No app available to open this link.</string>
     <string name="accent_description">Accent color %1$d</string>
     <string name="lesson_number">Lesson %1$d</string>
     <string name="next_subject">Next: %1$s</string>
