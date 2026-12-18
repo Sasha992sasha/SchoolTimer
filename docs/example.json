@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "schoolName": "Class A",
+  "lessonTimes": [
+    { "number": 1, "start": "08:30", "end": "09:15" },
+    { "number": 2, "start": "09:25", "end": "10:10" },
+    { "number": 3, "start": "10:20", "end": "11:05" },
+    { "number": 4, "start": "11:25", "end": "12:10" },
+    { "number": 5, "start": "12:20", "end": "13:05" }
+  ],
+  "schedule": {
+    "monday": ["English", "Biology", "History", "Art", "Math"],
+    "tuesday": ["History", "English", "Physics", "Math", "Geography"],
+    "wednesday": ["Math", "Physics", null, "Music", "English"],
+    "thursday": ["Geography", "Art", "Biology", "Math", "History"],
+    "friday": ["English", "Math", "Physics", "Music"]
+  }
+}
