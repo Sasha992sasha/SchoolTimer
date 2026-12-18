@@ -1,6 +1,6 @@
 package com.schooltimer.app
 
-import android.content.Context
+import android.content.res.Resources
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.io.InputStream
@@ -23,7 +24,7 @@ import kotlinx.coroutines.withContext
 
 private const val MAX_CHARS = 1_048_576
 
-fun ScheduleError.describe(context: Context) = context.getString(label, *args.toTypedArray())
+fun ScheduleError.describe(resources: Resources) = resources.getString(label, *args.toTypedArray())
 
 fun readSchedule(input: InputStream): String =
     InputStreamReader(input, Charsets.UTF_8.newDecoder()).buffered().use { reader ->
@@ -43,7 +44,8 @@ fun rememberExport(
     schedule: Schedule?,
     result: (String) -> Unit,
 ): androidx.activity.compose.ManagedActivityResultLauncher<String, android.net.Uri?> {
-    val context = LocalContext.current
+    val resolver = LocalContext.current.contentResolver
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     return rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -54,7 +56,7 @@ fun rememberExport(
                     try {
                         withContext(Dispatchers.IO) {
                             val text = scheduleJson.encodeToString(schedule)
-                            requireNotNull(context.contentResolver.openOutputStream(uri, "wt"))
+                            requireNotNull(resolver.openOutputStream(uri, "wt"))
                                 .bufferedWriter()
                                 .use { it.write(text) }
                         }
@@ -64,14 +66,15 @@ fun rememberExport(
                     } catch (_: Exception) {
                         R.string.export_error
                     }
-                result(context.getString(message))
+                result(resources.getString(message))
             }
     }
 }
 
 @Composable
 fun ScheduleJsonDialog(text: String, vm: MainViewModel, isTemporary: Boolean) {
-    val context = LocalContext.current
+    val resolver = LocalContext.current.contentResolver
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -85,16 +88,16 @@ fun ScheduleJsonDialog(text: String, vm: MainViewModel, isTemporary: Boolean) {
                         vm.jsonDraft =
                             withContext(Dispatchers.IO) {
                                 readSchedule(
-                                    requireNotNull(context.contentResolver.openInputStream(uri))
+                                    requireNotNull(resolver.openInputStream(uri))
                                 )
                             }
                         error = ""
                     } catch (cancel: CancellationException) {
                         throw cancel
                     } catch (problem: ScheduleError) {
-                        error = problem.describe(context)
+                        error = problem.describe(resources)
                     } catch (_: Exception) {
-                        error = context.getString(R.string.open_error)
+                        error = resources.getString(R.string.open_error)
                     } finally {
                         busy = false
                     }
@@ -118,7 +121,7 @@ fun ScheduleJsonDialog(text: String, vm: MainViewModel, isTemporary: Boolean) {
                 OutlinedTextField(
                     text,
                     {
-                        if (it.length > MAX_CHARS) error = context.getString(R.string.too_large)
+                        if (it.length > MAX_CHARS) error = resources.getString(R.string.too_large)
                         else {
                             vm.jsonDraft = it
                             error = ""
@@ -142,7 +145,7 @@ fun ScheduleJsonDialog(text: String, vm: MainViewModel, isTemporary: Boolean) {
                                 withContext(Dispatchers.Default) { parseScheduleJson(text) }
                             vm.save(schedule, isTemporary)
                         } catch (problem: ScheduleError) {
-                            error = problem.describe(context)
+                            error = problem.describe(resources)
                         } finally {
                             busy = false
                         }

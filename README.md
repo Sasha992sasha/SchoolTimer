@@ -29,7 +29,7 @@ free period. Use lowercase English weekday keys and local 24-hour times.
 
 ## Build
 
-Use Android SDK 36 and JDK 17 or newer. Set `ANDROID_HOME` or configure the SDK
+Use Android SDK 37 and JDK 17 or newer. Set `ANDROID_HOME` or configure the SDK
 in Android Studio. The Gradle wrapper is included.
 
 ```sh

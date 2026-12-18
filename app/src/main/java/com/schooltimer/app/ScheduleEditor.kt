@@ -12,7 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     var day by rememberSaveable { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
     val times = draft.lessonTimes
@@ -150,7 +150,7 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                                 vm.editorDraft = draft.copy(lessonTimes = times + nextSlot(times))
                                 error = null
                             } catch (problem: ScheduleError) {
-                                error = problem.describe(context)
+                                error = problem.describe(resources)
                             }
                         },
                         Modifier.fillMaxWidth(),
@@ -168,7 +168,7 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                     try {
                         vm.save(draft.copy(version = 2).checked(), isTemporary)
                     } catch (problem: ScheduleError) {
-                        error = problem.describe(context)
+                        error = problem.describe(resources)
                     }
                 },
                 enabled = !vm.saving,
