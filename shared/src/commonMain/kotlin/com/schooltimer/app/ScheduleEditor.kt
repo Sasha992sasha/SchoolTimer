@@ -12,11 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.schooltimer.app.resources.*
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.schooltimer.app.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {

@@ -1,9 +1,9 @@
 package com.schooltimer.app
 
 import androidx.compose.runtime.*
-import kotlinx.datetime.TimeZoneContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZoneContext
 
 @Composable
 internal fun WidgetUpdates(schedule: Schedule?, publish: (String) -> Unit) {

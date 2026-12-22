@@ -8,12 +8,12 @@ import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import com.schooltimer.app.resources.*
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import com.schooltimer.app.resources.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ScheduleError.describe() = stringResource(label, *args.toTypedArray())

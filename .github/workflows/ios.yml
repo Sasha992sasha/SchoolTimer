@@ -16,7 +16,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ipa-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   ipa:
@@ -40,5 +40,34 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           xcrun simctl list devices available
-          ./gradlew :shared:iosSimulatorArm64Test :shared:compileKotlinIosArm64
+          ./gradlew :shared:compileKotlinIosArm64 :shared:iosSimulatorArm64Test
           find shared/build/test-results/iosSimulatorArm64Test -name '*.xml' -print | grep .
+
+      - name: Build unsigned device IPA
+        run: iosApp/build-ipa.sh SchoolTimer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SchoolTimer-unsigned
+          path: SchoolTimer-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build independent WidgetKit variant
+        run: iosApp/build-ipa.sh SchoolTimerWidget
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SchoolTimerWidget-unsigned
+          path: SchoolTimerWidget-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Launch simulator and capture both initial states
+        run: iosApp/simulator.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SchoolTimer-iOS-screens
+          path: |
+            onboarding.png
+            home.png
+          if-no-files-found: error
+          retention-days: 7

@@ -1,8 +1,8 @@
 package com.schooltimer.app
 
-import kotlinx.datetime.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.*
 
 class TimeEngineTest {
     private val date = LocalDate(2026, 9, 2) // Wednesday

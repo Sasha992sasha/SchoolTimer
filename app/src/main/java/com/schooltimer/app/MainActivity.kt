@@ -11,8 +11,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val app = application
             val vm = viewModel {
-                MainViewModel(ScheduleStore(application)) { SchoolWidget.updateAll(application) }
+                MainViewModel(ScheduleStore(app)) { SchoolWidget.updateAll(app) }
             }
             MainApp(vm, BuildConfig.VERSION_NAME)
         }

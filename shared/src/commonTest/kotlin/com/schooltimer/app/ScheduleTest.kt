@@ -1,7 +1,7 @@
 package com.schooltimer.app
 
-import kotlinx.datetime.*
 import kotlin.test.*
+import kotlinx.datetime.*
 
 class ScheduleTest {
     private val monday = LocalDate(2026, 12, 14)
@@ -146,5 +146,4 @@ class ScheduleTest {
         assertEquals(custom, restored)
         assertEquals(3, restored.removeSlot(0).lessons(0).single().slot.number)
     }
-
 }

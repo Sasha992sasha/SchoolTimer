@@ -2,8 +2,8 @@
 
 package com.schooltimer.app
 
-import platform.Foundation.*
 import kotlin.time.Clock
+import platform.Foundation.*
 
 internal fun String.utf8() = requireNotNull((this as NSString).dataUsingEncoding(NSUTF8StringEncoding))
 

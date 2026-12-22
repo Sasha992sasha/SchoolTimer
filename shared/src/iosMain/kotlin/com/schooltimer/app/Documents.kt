@@ -3,7 +3,7 @@
 package com.schooltimer.app
 
 import androidx.compose.runtime.*
-import androidx.compose.ui.interop.LocalUIViewController
+import androidx.compose.ui.uikit.LocalUIViewController
 import com.schooltimer.app.resources.*
 import kotlinx.coroutines.*
 import platform.Foundation.*

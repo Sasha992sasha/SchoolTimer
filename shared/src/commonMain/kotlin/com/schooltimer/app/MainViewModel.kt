@@ -4,8 +4,8 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schooltimer.app.resources.*
-import org.jetbrains.compose.resources.StringResource
 import kotlinx.coroutines.*
+import org.jetbrains.compose.resources.StringResource
 
 class MainViewModel(
     private val store: Store,

@@ -2,10 +2,10 @@ package com.schooltimer.app
 
 import com.schooltimer.app.resources.*
 import kotlinx.datetime.*
-import org.jetbrains.compose.resources.StringResource
 import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.StringResource
 
 @Serializable data class LessonTime(val number: Int, val start: String, val end: String)
 

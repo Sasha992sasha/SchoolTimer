@@ -1,0 +1,544 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		1B8BF676031703CD4CD13B2C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SchoolTimer/AppDelegate.swift";
+			sourceTree = "<group>";
+		};
+		FE0996D3AD9BB382C9430D89 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder.assetcatalog";
+			path = "SchoolTimer/Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		585458ECB21D2125586EA159 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.xml";
+			path = "SchoolTimer/PrivacyInfo.xcprivacy";
+			sourceTree = "<group>";
+		};
+		FE6EB8445E8ED6D3BC20ACF9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Widget/SchoolWidget.swift";
+			sourceTree = "<group>";
+		};
+		849269896E51032F4510824F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "SchoolTimer/Info.plist";
+			sourceTree = "<group>";
+		};
+		129C2410F7286174290F8C39 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "Widget/Info.plist";
+			sourceTree = "<group>";
+		};
+		F226F7E6AF911765361CC95A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "Group.entitlements";
+			sourceTree = "<group>";
+		};
+		88F551C1833D88A461DC4F73 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = "SchoolWidget.appex";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		60A168C083B144AB9F1647FE = {
+			isa = PBXBuildFile;
+			fileRef = FE6EB8445E8ED6D3BC20ACF9;
+		};
+		02D9DDE90A3FA4B38EBB0CCC = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				60A168C083B144AB9F1647FE,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3FB9C0F37FA6CBD47F8BF3FC = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83D1227F873898B46BA9D6A2 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7695A1D0552253B9802F6600 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = SchoolWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.schooltimer.app.widget";
+				INFOPLIST_FILE = "Widget/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+				CODE_SIGN_ENTITLEMENTS = "Group.entitlements";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		B2759956620AC42C09043205 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = SchoolWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.schooltimer.app.widget";
+				INFOPLIST_FILE = "Widget/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+				CODE_SIGN_ENTITLEMENTS = "Group.entitlements";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		67AE31C92487CB056CF915F6 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7695A1D0552253B9802F6600,
+				B2759956620AC42C09043205,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		389280EAE5491132865938DC = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 67AE31C92487CB056CF915F6;
+			buildPhases = (
+				02D9DDE90A3FA4B38EBB0CCC,
+				3FB9C0F37FA6CBD47F8BF3FC,
+				83D1227F873898B46BA9D6A2,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SchoolWidget;
+			productName = SchoolWidget;
+			productReference = 88F551C1833D88A461DC4F73;
+			productType = "com.apple.product-type.app-extension";
+		};
+		DF0B61932637A79692A737ED = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "SchoolTimer.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		26F12EA81873B63E810E76C8 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Build Kotlin framework";
+			alwaysOutOfDate = 1;
+			shellPath = "/bin/sh";
+			shellScript = "set -eu\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		E736ACAFCA5ADD3FCD1723D8 = {
+			isa = PBXBuildFile;
+			fileRef = 1B8BF676031703CD4CD13B2C;
+		};
+		4E0107464092BE59E6441A29 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E736ACAFCA5ADD3FCD1723D8,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		53CF186FA618EEBCF7DD0F92 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC75CBD59D9F7622952A554E = {
+			isa = PBXBuildFile;
+			fileRef = FE0996D3AD9BB382C9430D89;
+		};
+		5F49B1F1640DB543D7277721 = {
+			isa = PBXBuildFile;
+			fileRef = 585458ECB21D2125586EA159;
+		};
+		A624B5F87E026345D73F7F54 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC75CBD59D9F7622952A554E,
+				5F49B1F1640DB543D7277721,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B34EF5A0A43767A7C3C6190 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = SchoolTimer;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.schooltimer.app";
+				INFOPLIST_FILE = "SchoolTimer/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					SharedApp,
+					"-lsqlite3",
+				);
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		0BBE7A768FA68E8FC78BE3DD = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = SchoolTimer;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.schooltimer.app";
+				INFOPLIST_FILE = "SchoolTimer/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					SharedApp,
+					"-lsqlite3",
+				);
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		55C50FF09F44A71B8FA44BDD = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B34EF5A0A43767A7C3C6190,
+				0BBE7A768FA68E8FC78BE3DD,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		242EAD8CF7CAF886BBB70523 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 55C50FF09F44A71B8FA44BDD;
+			buildPhases = (
+				26F12EA81873B63E810E76C8,
+				4E0107464092BE59E6441A29,
+				53CF186FA618EEBCF7DD0F92,
+				A624B5F87E026345D73F7F54,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SchoolTimer;
+			productName = SchoolTimer;
+			productReference = DF0B61932637A79692A737ED;
+			productType = "com.apple.product-type.application";
+		};
+		E3A2C54D5CFDAC04A6434246 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "SchoolTimer.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		1598AF99822B571B1FA5615A = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Build Kotlin framework";
+			alwaysOutOfDate = 1;
+			shellPath = "/bin/sh";
+			shellScript = "set -eu\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		A897D5EFC2CBBE03C8F2B102 = {
+			isa = PBXBuildFile;
+			fileRef = 1B8BF676031703CD4CD13B2C;
+		};
+		E360E5C2CAF0D0F40861A827 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A897D5EFC2CBBE03C8F2B102,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3FF44B6C7880C06C97177000 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		85B8692D287217AD0823341E = {
+			isa = PBXBuildFile;
+			fileRef = FE0996D3AD9BB382C9430D89;
+		};
+		CE031F65FD80A5782B6C2AE6 = {
+			isa = PBXBuildFile;
+			fileRef = 585458ECB21D2125586EA159;
+		};
+		9A000DF2706A836E721FBB16 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85B8692D287217AD0823341E,
+				CE031F65FD80A5782B6C2AE6,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D799BAE6088A90139B415FCC = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0;
+			proxyType = 1;
+			remoteGlobalIDString = 389280EAE5491132865938DC;
+			remoteInfo = SchoolWidget;
+		};
+		DE58E2B17C19600779694943 = {
+			isa = PBXTargetDependency;
+			target = 389280EAE5491132865938DC;
+			targetProxy = D799BAE6088A90139B415FCC;
+		};
+		C8A2BC35F9684C8DFB868C15 = {
+			isa = PBXBuildFile;
+			fileRef = 88F551C1833D88A461DC4F73;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		489CEBD08C453E53297EBE77 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8A2BC35F9684C8DFB868C15,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Embed App Extensions";
+			dstPath = "";
+			dstSubfolderSpec = 13;
+		};
+		E50C197CDC16EF333629F2DC = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = SchoolTimer;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.schooltimer.app";
+				INFOPLIST_FILE = "SchoolTimer/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					SharedApp,
+					"-lsqlite3",
+				);
+				CODE_SIGN_ENTITLEMENTS = "Group.entitlements";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		117DAB10C23711BE6A77CA34 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = SchoolTimer;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.schooltimer.app";
+				INFOPLIST_FILE = "SchoolTimer/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					SharedApp,
+					"-lsqlite3",
+				);
+				CODE_SIGN_ENTITLEMENTS = "Group.entitlements";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		9BDD9D77526AA5B921E6EBF0 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E50C197CDC16EF333629F2DC,
+				117DAB10C23711BE6A77CA34,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		565C002BC16D7E1DDD6DDF30 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9BDD9D77526AA5B921E6EBF0;
+			buildPhases = (
+				1598AF99822B571B1FA5615A,
+				E360E5C2CAF0D0F40861A827,
+				3FF44B6C7880C06C97177000,
+				9A000DF2706A836E721FBB16,
+				489CEBD08C453E53297EBE77,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DE58E2B17C19600779694943,
+			);
+			name = SchoolTimerWidget;
+			productName = SchoolTimer;
+			productReference = E3A2C54D5CFDAC04A6434246;
+			productType = "com.apple.product-type.application";
+		};
+		FBDC4F23F93125BBEEAE800C = {
+			isa = PBXGroup;
+			children = (
+				88F551C1833D88A461DC4F73,
+				DF0B61932637A79692A737ED,
+				E3A2C54D5CFDAC04A6434246,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B28B7AF69320201D1CF206EB = {
+			isa = PBXGroup;
+			children = (
+				1B8BF676031703CD4CD13B2C,
+				FE0996D3AD9BB382C9430D89,
+				585458ECB21D2125586EA159,
+				FE6EB8445E8ED6D3BC20ACF9,
+				849269896E51032F4510824F,
+				129C2410F7286174290F8C39,
+				F226F7E6AF911765361CC95A,
+				FBDC4F23F93125BBEEAE800C,
+			);
+			sourceTree = "<group>";
+		};
+		1B3101D4D9833BAEE68C9905 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = "2.1";
+				CURRENT_PROJECT_VERSION = 5;
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_BITCODE = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		434B580DD610D421374EDD27 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = "2.1";
+				CURRENT_PROJECT_VERSION = 5;
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_BITCODE = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		F39DD9B7EE5D9D31F52FC0D4 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B3101D4D9833BAEE68C9905,
+				434B580DD610D421374EDD27,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		98F54143AB4E86B28C3AFEE0 = {
+			isa = PBXProject;
+			buildConfigurationList = F39DD9B7EE5D9D31F52FC0D4;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B28B7AF69320201D1CF206EB;
+			productRefGroup = FBDC4F23F93125BBEEAE800C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				389280EAE5491132865938DC,
+				242EAD8CF7CAF886BBB70523,
+				565C002BC16D7E1DDD6DDF30,
+			);
+		};
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0;
+}

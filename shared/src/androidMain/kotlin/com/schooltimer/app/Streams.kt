@@ -1,8 +1,8 @@
 package com.schooltimer.app
 
+import com.schooltimer.app.resources.*
 import java.io.InputStream
 import java.io.InputStreamReader
-import com.schooltimer.app.resources.*
 
 fun readSchedule(input: InputStream): String =
     InputStreamReader(input, Charsets.UTF_8.newDecoder()).buffered().use { reader ->

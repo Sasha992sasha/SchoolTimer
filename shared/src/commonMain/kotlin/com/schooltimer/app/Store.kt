@@ -1,6 +1,5 @@
 package com.schooltimer.app
 
-
 const val MAIN = "schedule"
 const val TEMP = "temporary_schedule"
 

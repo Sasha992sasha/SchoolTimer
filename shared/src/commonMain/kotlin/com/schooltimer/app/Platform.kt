@@ -1,7 +1,7 @@
 package com.schooltimer.app
 
-import androidx.compose.runtime.Composable
 import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 internal expect val supportsDeviceColors: Boolean
