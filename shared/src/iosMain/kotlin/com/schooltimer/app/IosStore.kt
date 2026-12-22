@@ -1,11 +1,16 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
 
 package com.schooltimer.app
 
 import kotlin.time.Clock
+import kotlinx.cinterop.*
 import platform.Foundation.*
 
-internal fun String.utf8() = requireNotNull((this as NSString).dataUsingEncoding(NSUTF8StringEncoding))
+internal fun String.utf8(): NSData {
+    val bytes = encodeToByteArray()
+    if (bytes.isEmpty()) return NSData()
+    return bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }
+}
 
 internal fun NSData.decodeUtf8() =
     NSString.create(data = this, encoding = NSUTF8StringEncoding)?.toString()

@@ -5,7 +5,7 @@
 <h1 align="center">SchoolTimer</h1>
 
 <p align="center">
-  A lightweight, offline timetable for Android.<br>
+  A lightweight, offline timetable for Android and iOS.<br>
   See how much time is left in class and what’s next.
 </p>
 
@@ -35,7 +35,7 @@
 
 The native **Material 3** interface supports light and dark themes. Pick one of seven accents or turn on **Use device colors** on Android 12 or later to follow the system’s Material You palette. Your manual choice is saved.
 
-## Install
+## Install the stable Android version
 
 SchoolTimer runs on **Android 8.0 (API 26) or later**. The [signed 2.1 APK](https://github.com/Sasha992sasha/SchoolTimer/releases/download/v2.1/SchoolTimer-2.1.apk) is **1,418,947 bytes** (1.42 MB).
 
@@ -51,24 +51,39 @@ Each weekday uses the same ordered list of time slots. In the JSON file, use low
 
 ## Build from source
 
-SchoolTimer uses Kotlin, Jetpack Compose, Material 3 and Kotlinx Serialization. Schedules and preferences are stored locally in Android SharedPreferences.
+SchoolTimer uses Kotlin, Jetpack Compose, Material 3 and Kotlinx Serialization. The Compose Multiplatform UI, schedule format and timer live in `:shared`. Android retains the original SharedPreferences store and home-screen widget in the Android integration. iOS uses Application Support and UserDefaults.
 
-Install **JDK 17 or later** and **Android SDK Platform 37**. Set `ANDROID_HOME` to your SDK directory or open the project in Android Studio to configure it. The Gradle Wrapper is included.
+Use **JDK 25** (as in CI) and **Android SDK Platform 37**. Set `ANDROID_HOME` to your SDK directory or open the project in Android Studio to configure it. The Gradle Wrapper is included.
 
 ```sh
 git clone https://github.com/Sasha992sasha/SchoolTimer.git
 cd SchoolTimer
-./gradlew assembleDebug
+git switch kmp-migration
+./gradlew :app:assembleDebug
 ```
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. On Windows, use `gradlew.bat` in place of `./gradlew`.
 
 ```sh
-./gradlew test lintDebug lintRelease
-./gradlew assembleRelease
+./gradlew :shared:testAndroidHostTest :app:test :app:lintDebug :app:lintRelease
+./gradlew :app:assembleRelease
 ```
 
 The release variant uses R8 and resource shrinking. Local builds use the debug key by default. They cannot update an installation signed with the GitHub release key.
+
+## Test the iOS build
+
+The Xcode project has two shared schemes. Start with **SchoolTimer**. **SchoolTimerWidget** also embeds a WidgetKit extension that requires a shared App Group after signing. Both variants use the same application ID and are alternatives, not separate installations.
+
+On a Mac with Xcode 27, JDK 25 and Android SDK 37 installed, run from the repository root:
+
+```sh
+./gradlew :shared:iosSimulatorArm64Test
+iosApp/build-ipa.sh SchoolTimer
+iosApp/build-ipa.sh SchoolTimerWidget
+```
+
+On Linux or Windows, use [iOS unsigned](https://github.com/Sasha992sasha/SchoolTimer/actions/workflows/ios.yml) on GitHub. Pushes changing the shared module, Xcode project or build configuration on the migration branch start the workflow. GitHub enables manual dispatch once the workflow is on the default branch. Download **SchoolTimer-unsigned**, unpack the outer artifact ZIP and keep the IPA intact. Follow the [SideStore setup guide](https://docs.sidestore.io/docs/installation/install) and open the IPA through My Apps. The unsigned file requires signing before use. Back up both schedules before changing signing identities.
 
 [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md)
 
