@@ -140,3 +140,12 @@ $RECYCLE.BIN/
 /AI_REPORT*.md
 /AUDIT_REPORT*.md
 /gitleaks-report.json
+
+# Xcode and local signing
+DerivedData/
+xcuserdata/
+*.ipa
+*.mobileprovision
+*.xcuserstate
+*.xcarchive/
+*.local.xcconfig

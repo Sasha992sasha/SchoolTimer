@@ -1,9 +1,5 @@
 package com.schooltimer.app
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,67 +12,45 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import com.schooltimer.app.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import java.time.*
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.coroutines.delay
 
-private val dateFormat = DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH)
-val weekdays =
-    DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH) }
+import kotlin.time.Clock
+import kotlinx.datetime.*
+
+val weekdays = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+private val months = listOf(
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
 
 @Composable
 fun currentClock(schedule: Schedule? = null): LocalDateTime {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val context = LocalContext.current
-    var clock by remember { mutableStateOf(LocalDateTime.now()) }
+    var clock by remember { mutableStateOf(localNow()) }
     var revision by remember { mutableIntStateOf(0) }
-    DisposableEffect(context) {
-        val receiver =
-            object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) {
-                    revision++
-                }
-            }
-        val changes =
-            IntentFilter(Intent.ACTION_TIME_CHANGED).apply {
-                addAction(Intent.ACTION_TIMEZONE_CHANGED)
-                addAction(Intent.ACTION_DATE_CHANGED)
-            }
-        ContextCompat.registerReceiver(
-            context,
-            receiver,
-            changes,
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
-        onDispose { context.unregisterReceiver(receiver) }
-    }
+    ObserveClockChanges { revision++ }
     LaunchedEffect(lifecycle, schedule, revision) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val zone = TimeZoneContext.System.currentTimeZone()
+            var date: LocalDate? = null
+            var end: Int? = null
             while (true) {
-                val now = ZonedDateTime.now()
-                val date = now.toLocalDate()
-                val end = schedule?.lessons(date.dayOfWeek.value - 1)?.lastOrNull()?.end
-                do {
-                    val tick = ZonedDateTime.now()
-                    if (tick.toLocalDate() != date) break
-                    clock = tick.toLocalDateTime()
-                    if (end == null || tick.toLocalTime().toSecondOfDay() >= end) {
-                        val midnight = date.plusDays(1).atStartOfDay(tick.zone)
-                        delay(Duration.between(tick, midnight).toMillis().coerceAtLeast(1))
-                        break
-                    }
-                    delay(1000L - tick.nano / 1_000_000)
-                } while (true)
+                val instant = Clock.System.now()
+                val tick = localNow(instant, zone)
+                if (date != tick.date) {
+                    date = tick.date
+                    end = schedule?.lessons(tick.dayOfWeek.isoDayNumber - 1)?.lastOrNull()?.end
+                }
+                clock = tick
+                delay(nextTick(instant, zone, end))
             }
         }
     }
@@ -86,10 +60,10 @@ fun currentClock(schedule: Schedule? = null): LocalDateTime {
 @Composable
 fun HomeScreen(schedule: Schedule, modifier: Modifier = Modifier) {
     val clock = currentClock(schedule)
-    val date = clock.toLocalDate()
-    val day = date.dayOfWeek.value - 1
+    val date = clock.date
+    val day = date.dayOfWeek.isoDayNumber - 1
     val todayLessons = remember(schedule, day) { schedule.lessons(day) }
-    val state = calculate(todayLessons, clock.toLocalTime())
+    val state = calculate(todayLessons, clock.time)
     LazyColumn(
         modifier.fillMaxSize().padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -97,42 +71,42 @@ fun HomeScreen(schedule: Schedule, modifier: Modifier = Modifier) {
     ) {
         item {
             Text(weekdays[day], fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text(date.format(dateFormat), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${months[date.month.ordinal]} ${date.day}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {
             AnimatedContent(state, contentKey = { it.state }, label = "state") { phase ->
                 when (phase.state) {
                     SchoolState.LESSON ->
                         InfoCard(
-                            stringResource(R.string.now),
+                            stringResource(Res.string.now),
                             phase.currentSubject ?: ("-"),
-                            stringResource(R.string.lesson_end),
+                            stringResource(Res.string.lesson_end),
                             formatDuration(phase.remaining),
                             phase.progress,
-                            stringResource(R.string.next_subject, phase.nextSubject ?: "—"),
+                            stringResource(Res.string.next_subject, phase.nextSubject ?: "—"),
                         )
                     SchoolState.BREAK ->
                         InfoCard(
-                            stringResource(R.string.break_label),
-                            stringResource(R.string.relax),
-                            stringResource(R.string.next_in),
+                            stringResource(Res.string.break_label),
+                            stringResource(Res.string.relax),
+                            stringResource(Res.string.next_in),
                             formatDuration(phase.remaining),
                             phase.progress,
                             phase.nextSubject ?: "-",
                         )
                     SchoolState.BEFORE ->
                         InfoCard(
-                            stringResource(R.string.today_label),
-                            stringResource(R.string.before),
-                            stringResource(R.string.first_in),
+                            stringResource(Res.string.today_label),
+                            stringResource(Res.string.before),
+                            stringResource(Res.string.first_in),
                             formatDuration(phase.remaining),
                             0f,
                             phase.nextSubject ?: "-",
                         )
                     SchoolState.AFTER ->
                         InfoCard(
-                            stringResource(R.string.done),
-                            stringResource(R.string.finished),
+                            stringResource(Res.string.done),
+                            stringResource(Res.string.finished),
                             "",
                             "",
                             1f,
@@ -140,8 +114,8 @@ fun HomeScreen(schedule: Schedule, modifier: Modifier = Modifier) {
                         )
                     SchoolState.EMPTY ->
                         InfoCard(
-                            stringResource(R.string.today_label),
-                            stringResource(R.string.empty),
+                            stringResource(Res.string.today_label),
+                            stringResource(Res.string.empty),
                             "",
                             "",
                             1f,
@@ -162,7 +136,7 @@ fun HomeScreen(schedule: Schedule, modifier: Modifier = Modifier) {
                 ) {
                     Column(Modifier.padding(20.dp)) {
                         Text(
-                            stringResource(R.string.next),
+                            stringResource(Res.string.next),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -183,7 +157,7 @@ fun HomeScreen(schedule: Schedule, modifier: Modifier = Modifier) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.today),
+                    stringResource(Res.string.today),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -198,7 +172,7 @@ fun HomeScreen(schedule: Schedule, modifier: Modifier = Modifier) {
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Text(
-                        stringResource(R.string.empty_day),
+                        stringResource(Res.string.empty_day),
                         Modifier.padding(20.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -256,11 +230,11 @@ fun InfoCard(
 
 @Composable
 fun ScheduleScreen(schedule: Schedule, date: LocalDate) {
-    var selected by rememberSaveable(date) { mutableIntStateOf(date.dayOfWeek.value - 1) }
+    var selected by rememberSaveable(date) { mutableIntStateOf(date.dayOfWeek.isoDayNumber - 1) }
     val names = weekdays.map { it.take(3) }
     val lessons = remember(schedule, selected) { schedule.lessons(selected) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(stringResource(R.string.schedule), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(Res.string.schedule), fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         LazyRow(
             state =
@@ -282,7 +256,7 @@ fun ScheduleScreen(schedule: Schedule, date: LocalDate) {
             if (lessons.isEmpty()) {
                 item {
                     Text(
-                        stringResource(R.string.empty_day),
+                        stringResource(Res.string.empty_day),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(12.dp),
                     )

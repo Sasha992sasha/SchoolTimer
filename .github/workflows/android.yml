@@ -12,7 +12,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,5 +30,12 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
           fi
 
-      - name: Run unit tests, lint and build the debug APK
-        run: ./gradlew --no-daemon test lintDebug assembleDebug
+      - name: Run shared and Android tests, lint and build both variants
+        run: ./gradlew --no-daemon :shared:testAndroidHostTest :app:test :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleRelease
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SchoolTimer-Android-test-builds
+          path: app/build/outputs/apk/*/*.apk
+          if-no-files-found: error
+          retention-days: 7

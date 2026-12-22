@@ -11,7 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import com.schooltimer.app.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -25,12 +26,12 @@ fun TemporaryScheduleScreen(vm: MainViewModel, temporary: Schedule?) {
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
-            Text(stringResource(R.string.temporary), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.temporary), fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             Button({ showActions = true }, Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Edit, null)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.change))
+                Text(stringResource(Res.string.change))
             }
         }
         if (message.isNotEmpty()) {
@@ -54,13 +55,13 @@ fun TemporaryScheduleScreen(vm: MainViewModel, temporary: Schedule?) {
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    stringResource(R.string.no_temp),
+                    stringResource(Res.string.no_temp),
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.temp_intro),
+                    stringResource(Res.string.temp_intro),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -73,7 +74,7 @@ fun TemporaryScheduleScreen(vm: MainViewModel, temporary: Schedule?) {
     if (showActions) {
         AlertDialog(
             onDismissRequest = { showActions = false },
-            title = { Text(stringResource(R.string.change)) },
+            title = { Text(stringResource(Res.string.change)) },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
@@ -88,7 +89,7 @@ fun TemporaryScheduleScreen(vm: MainViewModel, temporary: Schedule?) {
                     ) {
                         Icon(Icons.Default.Edit, null)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.manual))
+                        Text(stringResource(Res.string.manual))
                     }
                     OutlinedButton(
                         {
@@ -100,7 +101,7 @@ fun TemporaryScheduleScreen(vm: MainViewModel, temporary: Schedule?) {
                     ) {
                         Icon(Icons.Default.Code, null)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.edit_json))
+                        Text(stringResource(Res.string.edit_json))
                     }
                     OutlinedButton(
                         {
@@ -111,25 +112,25 @@ fun TemporaryScheduleScreen(vm: MainViewModel, temporary: Schedule?) {
                     ) {
                         Icon(Icons.Default.FileOpen, null)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.import_json))
+                        Text(stringResource(Res.string.import_json))
                     }
                     if (temporary != null) {
                         OutlinedButton(
                             {
                                 showActions = false
-                                export.launch("temporary-school-timer.json")
+                                export("temporary-school-timer.json")
                             },
                             Modifier.fillMaxWidth(),
                         ) {
                             Icon(Icons.Default.FileDownload, null)
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.export_json))
+                            Text(stringResource(Res.string.export_json))
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton({ showActions = false }) { Text(stringResource(R.string.close)) }
+                TextButton({ showActions = false }) { Text(stringResource(Res.string.close)) }
             },
         )
     }

@@ -1,7 +1,8 @@
 package com.schooltimer.app
 
-import java.time.*
-import java.time.format.DateTimeParseException
+import com.schooltimer.app.resources.*
+import kotlinx.datetime.*
+import org.jetbrains.compose.resources.StringResource
 import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -58,14 +59,14 @@ val scheduleJson = Json {
     ignoreUnknownKeys = true
 }
 
-class ScheduleError(val label: Int, vararg val args: Int) : IllegalArgumentException()
+class ScheduleError(val label: StringResource, vararg val args: Int) : IllegalArgumentException()
 
 fun parseScheduleJson(text: String): Schedule {
     val schedule =
         try {
             scheduleJson.decodeFromString<Schedule>(text.removePrefix("\uFEFF"))
         } catch (_: IllegalArgumentException) {
-            throw ScheduleError(R.string.invalid_json)
+            throw ScheduleError(Res.string.invalid_json)
         }
     return schedule.checked()
 }
@@ -74,30 +75,30 @@ private fun clockTime(text: String, number: Int): LocalTime {
     val time =
         try {
             LocalTime.parse(text)
-        } catch (_: DateTimeParseException) {
-            throw ScheduleError(R.string.invalid_time, number)
+        } catch (_: IllegalArgumentException) {
+            throw ScheduleError(Res.string.invalid_time, number)
         }
-    if (time.nano != 0) throw ScheduleError(R.string.invalid_time, number)
+    if (time.nanosecond != 0) throw ScheduleError(Res.string.invalid_time, number)
     return time
 }
 
 fun Schedule.checked(): Schedule {
-    if (version !in 1..2) throw ScheduleError(R.string.unsupported_version)
-    if (lessonTimes.isEmpty()) throw ScheduleError(R.string.no_slots)
+    if (version !in 1..2) throw ScheduleError(Res.string.unsupported_version)
+    if (lessonTimes.isEmpty()) throw ScheduleError(Res.string.no_slots)
     if (
         schedule.isEmpty() ||
             schedule.keys.any { it !in dayKeys } ||
             schedule.values.any { day -> day.drop(lessonTimes.size).any { !it.isNullOrBlank() } }
     )
-        throw ScheduleError(R.string.invalid_days)
-    var previousEnd = LocalTime.MIN
+        throw ScheduleError(Res.string.invalid_days)
+    var previousEnd = LocalTime(0, 0)
     lessonTimes.forEachIndexed { index, lesson ->
         val number = lesson.number
         val start = clockTime(lesson.start, number)
         val end = clockTime(lesson.end, number)
-        if (end <= start) throw ScheduleError(R.string.invalid_end, number)
+        if (end <= start) throw ScheduleError(Res.string.invalid_end, number)
         if (start < previousEnd)
-            throw ScheduleError(R.string.overlap, lessonTimes[index - 1].number, number)
+            throw ScheduleError(Res.string.overlap, lessonTimes[index - 1].number, number)
         previousEnd = end
     }
     return this
@@ -118,10 +119,10 @@ fun Schedule.removeSlot(index: Int): Schedule {
 fun nextSlot(times: List<LessonTime>): LessonTime {
     val number = times.last().number + 1
     val previous = clockTime(times.last().end, number - 1)
-    val start = previous.plusMinutes(10)
-    val end = start.plusMinutes(45)
-    if (start < previous || end < start) throw ScheduleError(R.string.no_room)
-    return LessonTime(number, start.toString(), end.toString())
+    val start = previous.toSecondOfDay() + 10 * 60
+    val end = start + 45 * 60
+    if (end >= 86_400) throw ScheduleError(Res.string.no_room)
+    return LessonTime(number, LocalTime.fromSecondOfDay(start).toString(), LocalTime.fromSecondOfDay(end).toString())
 }
 
 fun formatDuration(seconds: Long): String {
@@ -144,7 +145,7 @@ fun Schedule.lessons(day: Int): List<Lesson> {
 }
 
 fun calculate(schedule: Schedule, now: LocalTime, date: LocalDate): TimeState =
-    calculate(schedule.lessons(date.dayOfWeek.value - 1), now)
+    calculate(schedule.lessons(date.dayOfWeek.isoDayNumber - 1), now)
 
 fun calculate(lessons: List<Lesson>, now: LocalTime): TimeState {
     if (lessons.isEmpty()) return TimeState(SchoolState.EMPTY)

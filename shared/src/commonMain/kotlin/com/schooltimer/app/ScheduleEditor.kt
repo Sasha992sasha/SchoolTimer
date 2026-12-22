@@ -12,17 +12,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
+import com.schooltimer.app.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
-    val resources = LocalResources.current
     var day by rememberSaveable { mutableIntStateOf(0) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<ScheduleError?>(null) }
     val times = draft.lessonTimes
     val days = draft.schedule
 
@@ -43,10 +42,10 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
         onDismissRequest = vm::closeDialog,
         title = {
             Column {
-                Text(stringResource(R.string.editor))
+                Text(stringResource(Res.string.editor))
                 error?.let {
                     Text(
-                        it,
+                        it.describe(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -62,14 +61,14 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                     OutlinedTextField(
                         draft.schoolName,
                         { vm.editorDraft = draft.copy(schoolName = it) },
-                        label = { Text(stringResource(R.string.school)) },
+                        label = { Text(stringResource(Res.string.school)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
                 }
                 item {
                     Text(
-                        stringResource(R.string.day),
+                        stringResource(Res.string.day),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -98,7 +97,7 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    stringResource(R.string.lesson_number, lesson.number),
+                                    stringResource(Res.string.lesson_number, lesson.number),
                                     modifier = Modifier.weight(1f),
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -109,14 +108,14 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                                     },
                                     enabled = times.size > 1,
                                 ) {
-                                    Icon(Icons.Default.Delete, stringResource(R.string.delete))
+                                    Icon(Icons.Default.Delete, stringResource(Res.string.delete))
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedTextField(
                                     lesson.start,
                                     { value -> updateTime(i, lesson.copy(start = value)) },
-                                    label = { Text(stringResource(R.string.start)) },
+                                    label = { Text(stringResource(Res.string.start)) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
                                     keyboardOptions =
@@ -125,7 +124,7 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                                 OutlinedTextField(
                                     lesson.end,
                                     { value -> updateTime(i, lesson.copy(end = value)) },
-                                    label = { Text(stringResource(R.string.end)) },
+                                    label = { Text(stringResource(Res.string.end)) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
                                     keyboardOptions =
@@ -135,7 +134,7 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                             OutlinedTextField(
                                 subject,
                                 { updateSubject(i, it) },
-                                label = { Text(stringResource(R.string.subject)) },
+                                label = { Text(stringResource(Res.string.subject)) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                             )
@@ -150,14 +149,14 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                                 vm.editorDraft = draft.copy(lessonTimes = times + nextSlot(times))
                                 error = null
                             } catch (problem: ScheduleError) {
-                                error = problem.describe(resources)
+                                error = problem
                             }
                         },
                         Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Default.Add, null)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.add))
+                        Text(stringResource(Res.string.add))
                     }
                 }
             }
@@ -168,17 +167,17 @@ fun ScheduleEditor(draft: Schedule, vm: MainViewModel, isTemporary: Boolean) {
                     try {
                         vm.save(draft.copy(version = 2).checked(), isTemporary)
                     } catch (problem: ScheduleError) {
-                        error = problem.describe(resources)
+                        error = problem
                     }
                 },
                 enabled = !vm.saving,
             ) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(Res.string.save))
             }
         },
         dismissButton = {
             TextButton(vm::closeDialog, enabled = !vm.saving) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(Res.string.cancel))
             }
         },
     )

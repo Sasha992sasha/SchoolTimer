@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "SchoolTimer"
-include(":app")
+include(":app", ":shared")

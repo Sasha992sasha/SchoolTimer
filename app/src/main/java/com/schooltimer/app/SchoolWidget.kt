@@ -11,6 +11,8 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import java.time.ZonedDateTime
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinLocalTime
 import java.util.concurrent.Executors
 
 class SchoolWidget : AppWidgetProvider() {
@@ -67,7 +69,7 @@ class SchoolWidget : AppWidgetProvider() {
 
             val schedule = ScheduleStore(context).load()
             val now = ZonedDateTime.now()
-            val state = schedule?.let { calculate(it, now.toLocalTime(), now.toLocalDate()) }
+            val state = schedule?.let { calculate(it, now.toLocalTime().toKotlinLocalTime(), now.toLocalDate().toKotlinLocalDate()) }
             val views = RemoteViews(context.packageName, R.layout.widget)
             val subject =
                 when (state?.state) {

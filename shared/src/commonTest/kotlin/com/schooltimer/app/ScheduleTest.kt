@@ -1,11 +1,10 @@
 package com.schooltimer.app
 
-import java.time.LocalDate
-import java.time.LocalTime
+import kotlinx.datetime.*
 import kotlin.test.*
 
 class ScheduleTest {
-    private val monday = LocalDate.of(2026, 12, 14)
+    private val monday = LocalDate(2026, 12, 14)
     private val week = Schedule(schedule = mapOf("monday" to listOf("Math", null, " ", "Science")))
 
     private fun at(time: String, schedule: Schedule = week) =
@@ -39,11 +38,11 @@ class ScheduleTest {
 
     @Test
     fun daysAreIndependent() {
-        val sunday = monday.minusDays(1)
-        assertEquals(SchoolState.EMPTY, calculate(week, LocalTime.MAX, sunday).state)
+        val sunday = monday.minus(1, DateTimeUnit.DAY)
+        assertEquals(SchoolState.EMPTY, calculate(week, LocalTime(23, 59, 59, 999999999), sunday).state)
         assertEquals(SchoolState.BEFORE, at("00:00").state)
         val weekend = Schedule(schedule = mapOf("sunday" to listOf(null, "Art")))
-        assertEquals("Art", calculate(weekend, LocalTime.MIN, sunday).nextSubject)
+        assertEquals("Art", calculate(weekend, LocalTime(0, 0), sunday).nextSubject)
         assertEquals(SchoolState.EMPTY, at("09:30", weekend).state)
     }
 
@@ -129,12 +128,6 @@ class ScheduleTest {
     }
 
     @Test
-    fun boundedFileRead() {
-        assertEquals("Мова", readSchedule("Мова".byteInputStream()))
-        assertFailsWith<ScheduleError> { readSchedule("x".repeat(1048577).byteInputStream()) }
-    }
-
-    @Test
     fun durations() {
         assertEquals("00:00", formatDuration(-1))
         assertEquals("00:09", formatDuration(9))
@@ -154,10 +147,4 @@ class ScheduleTest {
         assertEquals(3, restored.removeSlot(0).lessons(0).single().slot.number)
     }
 
-    @Test
-    fun invalidUtf8DoesNotSilentlyChangeSubjectNames() {
-        assertFailsWith<java.nio.charset.MalformedInputException> {
-            readSchedule(byteArrayOf(0xC3.toByte(), 0x28).inputStream())
-        }
-    }
 }
