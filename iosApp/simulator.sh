@@ -7,18 +7,18 @@ import json, sys
 devices = json.load(sys.stdin)["devices"]
 print(next(d["udid"] for runtime, group in devices.items() if "iOS-" in runtime
            for d in group if d["name"].startswith("iPhone")))')
-xcrun simctl bootstatus "$device" -b
 dd="$RUNNER_TEMP/SchoolTimerSim"
 xcodebuild -project iosApp/SchoolTimer.xcodeproj -scheme SchoolTimer \
   -configuration Debug -sdk iphonesimulator -destination "id=$device" \
-  -derivedDataPath "$dd" build
+  -derivedDataPath "$dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
+xcrun simctl bootstatus "$device" -b
 app="$dd/Build/Products/Debug-iphonesimulator/SchoolTimer.app"
 identifier=com.schooltimer.app
 xcrun simctl install "$device" "$app"
 capture() {
     local pid
     pid=$(xcrun simctl launch "$device" "$identifier" | awk '{print $NF}')
-    sleep 6
+    sleep 10
     kill -0 "$pid"
     xcrun simctl io "$device" screenshot "$1.png"
     xcrun simctl terminate "$device" "$identifier"

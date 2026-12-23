@@ -69,7 +69,16 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew :shared:iosSimulatorArm64Test
-          find shared/build/test-results/iosSimulatorArm64Test -name '*.xml' -print | grep .
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          results = Path('shared/build/test-results/iosSimulatorArm64Test')
+          suites = [ElementTree.parse(p).getroot() for p in results.glob('*.xml')]
+          for suite in suites:
+              print(suite.attrib)
+          assert suites and all(int(s.get('tests')) > 0 for s in suites)
+          assert all(int(s.get('skipped', 0)) == 0 for s in suites)
+          PY
 
       - name: Build independent WidgetKit variant
         run: iosApp/build-ipa.sh SchoolTimerWidget
